@@ -1,0 +1,68 @@
+{
+  "name": "13a-order-flow-terminal",
+  "version": "0.4.3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "electron": "electron ../desktop/main.cjs",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.5",
+    "typescript": "^5.7.2",
+    "electron": "^33.2.1",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "electron-builder": "^25.1.8"
+  },
+  "description": "13A Order Flow Terminal - Binance Spot market analysis desktop app",
+  "author": "13A",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.13a.orderflowterminal",
+    "productName": "13A Order Flow Terminal",
+    "directories": {
+      "output": "../release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/13a-backend.exe",
+        "to": "backend/13a-backend.exe"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icons/13a.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "13A Order Flow Terminal",
+      "artifactName": "13A-Order-Flow-Setup-${version}.${ext}"
+    }
+  }
+}
