@@ -165,6 +165,33 @@ async def health(): return {"ok":True,"feed_connected":state.connected,"feed_err
 @app.get("/api/market")
 async def market(): return state.payload()
 
+@app.get("/api/candles")
+async def candles(interval: str = "1m", limit: int = 300, start_time: int | None = None):
+    # Binance public Spot klines; no API key is required.
+    allowed = {"1m","3m","5m","15m","30m","1h","2h","4h","6h","8h","12h","1d","3d","1w"}
+    if interval not in allowed:
+        raise HTTPException(status_code=400, detail="Unsupported candle interval")
+    limit = max(1, min(limit, 1000))
+    params: dict[str, Any] = {"symbol": SYMBOL, "interval": interval, "limit": limit}
+    if start_time is not None:
+        params["startTime"] = max(0, int(start_time))
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            response = await client.get(f"{REST}/api/v3/klines", params=params)
+            response.raise_for_status()
+            rows = response.json()
+        result = [{
+            "time": int(row[0]), "open": float(row[1]), "high": float(row[2]),
+            "low": float(row[3]), "close": float(row[4]), "volume": float(row[5]),
+            "close_time": int(row[6]), "quote_volume": float(row[7]),
+            "trades": int(row[8]), "taker_buy_base": float(row[9]),
+            "taker_buy_quote": float(row[10])
+        } for row in rows]
+        return {"symbol": SYMBOL, "interval": interval, "candles": result,
+                "source": "Binance Spot REST klines", "count": len(result)}
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail=f"Binance candle request failed: {str(exc)[:180]}")
+
 @app.get("/api/history/status")
 async def history_status():
     if not state.db:
