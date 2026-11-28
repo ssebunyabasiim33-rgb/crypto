@@ -1,6 +1,6 @@
 {
   "name": "13a-order-flow-terminal",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -38,6 +38,10 @@
       "package.json"
     ],
     "extraResources": [
+      {
+        "from": "dist",
+        "to": "frontend-dist"
+      },
       {
         "from": "../backend/dist/13a-backend.exe",
         "to": "backend/13a-backend.exe"
