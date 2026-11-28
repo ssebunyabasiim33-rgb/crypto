@@ -36,7 +36,13 @@ async function createWindow() {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   if (app.isPackaged) {
-    await mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+    const renderer = path.join(process.resourcesPath, 'frontend-dist', 'index.html');
+    if (!fs.existsSync(renderer)) throw new Error(`13A interface files are missing: ${renderer}`);
+    mainWindow.webContents.on('did-fail-load', (_event, code, description, url) => {
+      console.error('13A renderer failed to load:', code, description, url);
+      dialog.showErrorBox('13A interface failed to load', `${description} (code ${code})\\n${url}`);
+    });
+    await mainWindow.loadFile(renderer);
   } else {
     vite = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'dev', '--', '--host', '127.0.0.1'], {
       cwd: path.join(__dirname, '..'), stdio: 'inherit', windowsHide: true
