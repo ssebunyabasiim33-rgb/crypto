@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react';
 type Trade={price:number,qty:number,quote:number,side:'buy'|'sell',time:number};
 type Market={connected:boolean,error:string,last:number,bids:[number,number][],asks:[number,number][],trades:Trade[],bidDepth:number,askDepth:number,imbalance:number,cvd:number};
-type Analytics={footprint:any[],footprint_bars:any[],profile:any[],profile_ranked:any[],walls:any,large_trades:Trade[],depth_changes:any[],heatmap:any[],signals:any};
+type Analytics={footprint:any[],footprint_bars:any[],profile:any[],profile_ranked:any[],walls:any,large_trades:Trade[],depth_changes:any[],heatmap:any[],alerts?:any[],signals:any};
 const API='http://127.0.0.1:8000'; const f=(n:number,d=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=(n:number)=>'$'+f(n,0);
 export default function App(){
@@ -67,6 +67,8 @@ function TradingPanel({price}:{price:number}){
  const confirmLive=async()=>{if(!preview)return;const d=await send('/api/trading/live/confirm',{preview_id:preview.preview_id,confirmation:confirmText});if(d){setPreview(null);setConfirmText('');setMessage('Binance accepted the order. Check exchange order history.');}};
  const disconnect=async()=>{const d=await send('/api/exchange/binance/connect',undefined,'DELETE');if(d){setConnected(false);setAccount(null);setMessage(d.message)}};
  const loadLiveOrders=async()=>{const r=await fetch(API+'/api/trading/live/open-orders');const d=await r.json();if(r.ok)setLiveOrders(Array.isArray(d)?d:[]);else setMessage(d.detail||'Could not load open orders')};
+ const cancelPaperOrder=async(id:string)=>{const d=await send('/api/trading/paper/order/'+encodeURIComponent(id),undefined,'DELETE');if(d){setOrders(xs=>xs.map(o=>o.id===id?d.order:o));setMessage('Paper order canceled.')}};
+ const cancelLiveOrder=async(id:string|number)=>{const d=await send('/api/trading/live/order/'+encodeURIComponent(String(id)),undefined,'DELETE');if(d){await loadLiveOrders();setMessage('Cancellation request sent to Binance. Check the refreshed open-orders list.')}};
  return <><h2>Spot Trading & Exchange Accounts</h2><p className="sub">Binance BTC/USDT Spot · no margin, futures, leverage or withdrawals · live orders require a separate preview and typed confirmation</p>
   <div className="trade-modes">{[['analysis','ANALYSIS','Market data only'],['paper','PAPER TRADING','Virtual USDT / BTC balances'],['live','LIVE SPOT','Real Binance account · manual confirmation']].map(([v,t,d]:any)=><button key={v} className={mode===v?'mode-active':''} onClick={()=>changeMode(v)}><b>{t}</b><small>{d}</small></button>)}</div>
   <div className="twocol lower">
